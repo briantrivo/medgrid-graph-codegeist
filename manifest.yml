@@ -1,0 +1,57 @@
+modules:
+  jira:issuePanel:
+    - key: medgrid-clinical-panel
+      resource: clinical-panel
+      resolver:
+        function: clinical-panel-resolver
+      viewportSize: medium
+      title: MedGrid Teamwork Graph & FDA Recall Gate
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: medgrid-clinical-agent
+      name: MedGrid Clinical Recall Agent
+      description: Traverses Atlassian Teamwork Graph hospital device, ward, Jira incident,
+        and Confluence sterilization SOP relationships to gate FDA recalls and HIPAA drift.
+      prompt: >
+        You are MedGrid Clinical Recall Agent for hospital biomedical engineering and patient safety.
+        Whenever clinical staff open an incident or FDA recall ticket, invoke trace-device-graph
+        and audit-hipaa-sop-drift to map multi-hop affected hospital wards, quarantined devices,
+        stale sterilization SOPs, and HIPAA/FDA escalation owners.
+      conversationStarters:
+        - Trace the Teamwork Graph blast radius for this FDA recall across all hospital wards.
+        - Audit whether Confluence calibration and sterilization SOPs drifted past 90 days.
+      actions:
+        - trace-device-graph
+        - audit-hipaa-sop-drift
+  action:
+    - key: trace-device-graph
+      name: Trace Device Teamwork Graph
+      function: trace-device-graph-fn
+      actionVerb: GET
+      description: Runs multi-hop BFS across Hospital Teamwork Graph nodes to compute FDA recall
+        blast radius, patient exposure, and Clinical Engineering/CMO escalation chain.
+    - key: audit-hipaa-sop-drift
+      name: Audit Clinical SOP & HIPAA Drift
+      function: audit-hipaa-sop-drift-fn
+      actionVerb: GET
+      description: Audits FDA Class II/III maintenance intervals, Confluence sterilization SOP freshness,
+        and HIPAA PHI exposure indicators.
+  function:
+    - key: clinical-panel-resolver
+      handler: forgeHandlers.panelResolver
+    - key: trace-device-graph-fn
+      handler: forgeHandlers.traceDeviceGraphAction
+    - key: audit-hipaa-sop-drift-fn
+      handler: forgeHandlers.auditHipaaSopDriftAction
+resources:
+  - key: clinical-panel
+    path: src/ui
+permissions:
+  scopes:
+    - read:jira-work
+    - read:confluence-content.summary
+    - storage:app
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x

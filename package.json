@@ -1,0 +1,23 @@
+{
+  "name": "medgrid-graph",
+  "version": "1.0.0",
+  "description": "MedGrid Graph — Healthcare Clinical Recall Blast-Radius & HIPAA SOP Drift Intelligence powered by Atlassian Teamwork Graph & Forge (Codegeist 2026 Apps for Specialized Industries)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/teamworkGraphEngine.test.mjs",
+    "demo": "node src/cliGraphDemo.mjs"
+  },
+  "keywords": [
+    "atlassian-forge",
+    "teamwork-graph",
+    "rovo-agent",
+    "healthcare",
+    "fda-recall",
+    "hipaa",
+    "codegeist-2026"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@forge/resolver": "^2.0.2"
+  }
+}
